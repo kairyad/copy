@@ -1,0 +1,233 @@
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import { createClient } from '@supabase/supabase-js';
+
+// Definir os cabeçalhos CORS para permitir requisições do seu frontend
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*', // Substitua por seu domínio de frontend em produção
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+};
+
+// Função para lidar com requisições OPTIONS (preflight CORS)
+function handleOptions(request: Request): Response {
+  return new Response(null, {
+    headers: corsHeaders,
+  });
+}
+
+// Interface para os parâmetros de entrada da geração de copy
+interface CopyParams {
+  product: string;
+  benefits: string;
+  objection: string;
+  target_audience: string;
+}
+
+// Função auxiliar para gerar a copy e salvar no Supabase
+async function generateAndSaveCopy(
+  type: string,
+  params: CopyParams,
+  userId: string,
+  env: Env // O objeto 'env' contém as variáveis de ambiente do Worker
+): Promise<string> {
+  const { product, benefits, objection, target_audience } = params;
+
+  // Inicializar Google Gemini client com a chave do ambiente do Worker
+  const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  // Inicializar Supabase client com as chaves do ambiente do Worker
+  // Usar a chave de serviço para operações de backend que precisam de RLS bypass
+  const supabase = createClient(
+    env.SUPABASE_URL,
+    env.SUPABASE_SERVICE_ROLE_KEY
+  );
+
+  // --- Lógica de verificação de limite de cópias ---
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('plan')
+    .eq('id', userId)
+    .single();
+
+  if (profileError || !profile) {
+    console.error("Worker: Erro ao buscar plano do usuário:", profileError?.message || "Perfil não encontrado.");
+    throw new Error("Falha ao verificar o plano do usuário.");
+  }
+
+  const userPlan = profile.plan;
+  let copyLimit: number | 'unlimited';
+
+  switch (userPlan) {
+    case 'free':
+      copyLimit = 3;
+      break;
+    case 'start':
+      copyLimit = 60;
+      break;
+    case 'performance':
+      copyLimit = 'unlimited';
+      break;
+    default:
+      copyLimit = 0; // Plano desconhecido, tratar como 0 ou erro
+  }
+
+  if (copyLimit !== 'unlimited') {
+    const { count, error: copiesCountError } = await supabase
+      .from('generated_copies')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId);
+
+    if (copiesCountError) {
+      console.error("Worker: Erro ao contar cópias geradas:", copiesCountError);
+      throw new Error("Falha ao verificar o número de cópias geradas.");
+    }
+
+    if ((count || 0) >= copyLimit) {
+      throw new Error("Limite de cópias atingido para o seu plano. Por favor, faça um upgrade.");
+    }
+  }
+  // --- Fim da lógica de verificação de limite ---
+
+  let prompt = "";
+  switch (type) {
+    case "headline":
+      prompt = `Gere 5 headlines persuasivas para um produto/serviço.
+      Produto/Serviço: ${product}
+      Benefícios: ${benefits}
+      Objeção comum: ${objection}
+      Público-alvo: ${target_audience}
+      Formato: Liste as headlines numeradas.`;
+      break;
+    case "vsl":
+      prompt = `Crie um roteiro de VSL (Video Sales Letter) detalhado para o seguinte produto/serviço, usando a estrutura AIDA (Atenção, Interesse, Desejo, Ação).
+      Produto/Serviço: ${product}
+      Benefícios: ${benefits}
+      Objeção comum: ${objection}
+      Público-alvo: ${target_audience}
+      Inclua seções para cada etapa da AIDA, com exemplos de frases e chamadas para ação.`;
+      break;
+    case "ad":
+      prompt = `Escreva 3 opções de copy para anúncios (Facebook/Instagram/Google Ads) para o seguinte produto/serviço.
+      Produto/Serviço: ${product}
+      Benefícios: ${benefits}
+      Objeção comum: ${objection}
+      Público-alvo: ${target_audience}
+      Cada opção deve incluir: Título, Descrição, Call to Action.`;
+      break;
+    case "email":
+      prompt = `Crie um e-mail de alta conversão para o seguinte produto/serviço, utilizando a lógica PAS (Problema, Agitação, Solução).
+      Produto/Serviço: ${product}
+      Benefícios: ${benefits}
+      Objeção comum: ${objection}
+      Público-alvo: ${target_audience}
+      O e-mail deve ter um assunto chamativo, corpo persuasivo e uma clara chamada para ação.`;
+      break;
+    case "whatsapp":
+      prompt = `Desenvolva 3 mensagens de copy para vendas via WhatsApp para o seguinte produto/serviço, incorporando gatilhos mentais.
+      Produto/Serviço: ${product}
+      Benefícios: ${benefits}
+      Objeção comum: ${objection}
+      Público-alvo: ${target_audience}
+      Cada mensagem deve ser concisa e direta, com uma chamada para ação.`;
+      break;
+    default:
+      throw new Error("Tipo de copy inválido.");
+  }
+
+  try {
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    const generatedText = response.text();
+
+    // Store in Supabase
+    const { error } = await supabase
+      .from('generated_copies')
+      .insert({
+        user_id: userId,
+        type: type,
+        input_params: params,
+        generated_text: generatedText,
+      });
+
+    if (error) {
+      console.error("Erro ao salvar a copy gerada no Supabase:", error);
+      throw new Error("Falha ao salvar o histórico da copy.");
+    }
+
+    return generatedText;
+  } catch (error: any) {
+    console.error("Erro durante a geração ou salvamento da copy:", error.message || error);
+    throw new Error("Falha ao gerar copy: " + (error.message || "Erro desconhecido"));
+  }
+}
+
+// Definir as variáveis de ambiente que o Worker espera
+interface Env {
+  SUPABASE_URL: string;
+  SUPABASE_SERVICE_ROLE_KEY: string;
+  GEMINI_API_KEY: string;
+}
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    // Lidar com requisições OPTIONS (preflight CORS)
+    if (request.method === 'OPTIONS') {
+      return handleOptions(request);
+    }
+
+    try {
+      // Autenticação JWT: Verificar o token do Supabase
+      const authHeader = request.headers.get('Authorization');
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return new Response(JSON.stringify({ error: "Não autorizado: Nenhum token fornecido." }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const token = authHeader.split(' ')[1];
+      const supabaseAuth = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY); // Usar service role para verificar o token
+      const { data: { user }, error: authError } = await supabaseAuth.auth.getUser(token);
+
+      if (authError || !user) {
+        console.error("Erro de autenticação JWT no Worker:", authError?.message || "Usuário não encontrado.");
+        return new Response(JSON.stringify({ error: "Proibido: Token inválido ou expirado." }), {
+          status: 403,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const userId = user.id;
+
+      // Analisar a URL para determinar o tipo de copy
+      const url = new URL(request.url);
+      const pathSegments = url.pathname.split('/').filter(Boolean); // Remove vazios
+      
+      if (pathSegments[0] !== 'generate' || pathSegments.length < 2) {
+        return new Response(JSON.stringify({ error: "Rota inválida." }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const copyType = pathSegments[1]; // Ex: 'headline', 'vsl'
+
+      const requestBody: CopyParams = await request.json();
+
+      const generatedText = await generateAndSaveCopy(copyType, requestBody, userId, env);
+
+      return new Response(JSON.stringify({ generatedText }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 200,
+      });
+
+    } catch (error: any) {
+      console.error("Erro no Worker:", error);
+      return new Response(JSON.stringify({ error: error.message || "Erro interno do servidor." }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+  },
+};

@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { Home, Megaphone, Video, Mail, MessageSquare, Newspaper } from 'lucide-react';
+import { Home, Megaphone, Video, Mail, MessageSquare, Newspaper, User } from 'lucide-react'; // Importe o ícone User
 import LanguageSwitcher from './LanguageSwitcher';
 import { Button } from './ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,6 +20,7 @@ const Sidebar: React.FC = () => {
     { name: t("ad"), path: "/ad", icon: Newspaper },
     { name: t("email"), path: "/email", icon: Mail },
     { name: t("whatsapp"), path: "/whatsapp", icon: MessageSquare },
+    { name: t("profile"), path: "/profile", icon: User }, // Novo item para o perfil
   ];
 
   const handleLogout = async () => {

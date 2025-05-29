@@ -8,12 +8,13 @@ import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
-import DashboardLayout from "./components/DashboardLayout"; // Importe o DashboardLayout
+import DashboardLayout from "./components/DashboardLayout";
 import HeadlinePage from "./pages/HeadlinePage";
 import VslPage from "./pages/VslPage";
 import AdPage from "./pages/AdPage";
 import EmailPage from "./pages/EmailPage";
 import WhatsappPage from "./pages/WhatsappPage";
+import ProfilePage from "./pages/ProfilePage"; // Importe a nova página de perfil
 import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n';
 
@@ -30,13 +31,14 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
             <Route element={<ProtectedRoute />}>
-              <Route element={<DashboardLayout />}> {/* Use DashboardLayout para rotas protegidas */}
+              <Route element={<DashboardLayout />}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/headlines" element={<HeadlinePage />} />
                 <Route path="/vsl" element={<VslPage />} />
                 <Route path="/ad" element={<AdPage />} />
                 <Route path="/email" element={<EmailPage />} />
                 <Route path="/whatsapp" element={<WhatsappPage />} />
+                <Route path="/profile" element={<ProfilePage />} /> {/* Nova rota para o perfil */}
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               </Route>
             </Route>
