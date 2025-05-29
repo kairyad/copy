@@ -42,7 +42,9 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary to-secondary dark:from-gray-900 dark:to-black text-white p-4">
       <div className="text-center space-y-6">
-        <img src="/logo.png" alt="CopyGenius AI Logo" className="h-24 w-auto mx-auto mb-4 animate-fade-in" />
+        <h1 className="text-5xl font-extrabold text-primary-foreground dark:text-white mb-4 animate-fade-in">
+          CopyGenius AI
+        </h1>
         <p className="text-xl font-light text-primary-foreground/80 dark:text-gray-300">
           {t("checking_session")}
         </p>

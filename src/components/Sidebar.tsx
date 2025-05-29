@@ -32,7 +32,9 @@ const Sidebar: React.FC = () => {
     <div className="flex flex-col h-full bg-sidebar dark:bg-sidebar-background text-sidebar-foreground dark:text-sidebar-foreground border-r border-sidebar-border dark:border-sidebar-border p-4">
       <div className="flex-grow">
         <div className="mb-6 text-center">
-          <img src="/logo.png" alt="CopyGenius AI Logo" className="h-12 w-auto mx-auto" />
+          <h2 className="text-2xl font-bold text-sidebar-primary dark:text-sidebar-primary-foreground">
+            CopyGenius AI
+          </h2>
         </div>
         <nav className="space-y-2">
           {navItems.map((item) => (
