@@ -13,16 +13,16 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 200 100% 50%; /* Vibrant Blue */
-    --primary-foreground: 0 0% 100%;
+    --primary: 220 80% 25%; /* Dark Blue for buttons */
+    --primary-foreground: 0 0% 100%; /* White text on dark blue */
 
-    --secondary: 270 80% 40%; /* Deep Purple */
+    --secondary: 270 80% 40%; /* Deep Purple (existing) */
     --secondary-foreground: 0 0% 100%;
 
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 200 100% 90%; /* Light Blue for accent */
+    --accent: 200 100% 90%; /* Light Blue for accent (existing) */
     --accent-foreground: 222.2 84% 4.9%;
 
     --destructive: 0 84.2% 60.2%;
@@ -30,15 +30,15 @@
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 200 100% 50%; /* Use primary color for ring */
+    --ring: 220 80% 25%; /* Use primary color for ring */
 
     --radius: 0.5rem;
 
-    --sidebar-background: 200 100% 98%; /* Very light blue */
+    --sidebar-background: 200 100% 98%; /* Very light blue (existing) */
     --sidebar-foreground: 222.2 84% 4.9%;
-    --sidebar-primary: 200 100% 30%; /* Darker blue for logo text */
+    --sidebar-primary: 200 100% 30%; /* Darker blue for logo text (existing) */
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 200 100% 90%; /* Light blue for sidebar item hover */
+    --sidebar-accent: 200 100% 90%; /* Light blue for sidebar item hover (existing) */
     --sidebar-accent-foreground: 222.2 84% 4.9%;
     --sidebar-border: 214.3 31.8% 91.4%;
     --sidebar-ring: 200 100% 50%;
@@ -54,10 +54,10 @@
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 200 100% 50%; /* Vibrant Blue */
+    --primary: 220 80% 25%; /* Dark Blue for buttons */
     --primary-foreground: 222.2 84% 4.9%;
 
-    --secondary: 270 80% 40%; /* Deep Purple */
+    --secondary: 270 80% 40%; /* Deep Purple (existing) */
     --secondary-foreground: 210 40% 98%;
 
     --muted: 217.2 32.6% 17.5%;
@@ -71,11 +71,11 @@
 
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 200 100% 50%; /* Use primary color for ring */
+    --ring: 220 80% 25%; /* Use primary color for ring */
     
     --sidebar-background: 222.2 84% 4.9%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 200 100% 70%; /* Lighter blue for logo text */
+    --sidebar-primary: 200 100% 70%; /* Lighter blue for logo text (existing) */
     --sidebar-primary-foreground: 222.2 84% 4.9%;
     --sidebar-accent: 217.2 32.6% 17.5%;
     --sidebar-accent-foreground: 210 40% 98%;
