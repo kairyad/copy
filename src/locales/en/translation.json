@@ -25,5 +25,15 @@
   "failed_to_generate_copy": "Failed to generate copy.",
   "copy_to_clipboard": "Copy to Clipboard",
   "copied_to_clipboard": "Copied to clipboard!",
-  "select_language": "Select Language"
+  "select_language": "Select Language",
+  "generating_copy_message": "Generating copy...",
+  "not_authenticated_error": "You are not authenticated. Please log in.",
+  "no_copy_to_export": "No copy to export.",
+  "export_successful": "Export successful!",
+  "product_service_placeholder": "e.g., Online Course on Digital Marketing",
+  "benefits_placeholder": "e.g., Learn SEO, social media, email marketing, increase sales",
+  "common_objection_placeholder": "e.g., Too expensive, no time, already tried other courses",
+  "target_audience_placeholder": "e.g., Small business owners, freelancers, marketing professionals",
+  "generating_copy": "Generating...",
+  "dashboard": "Dashboard"
 }

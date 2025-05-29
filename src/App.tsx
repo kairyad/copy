@@ -8,8 +8,14 @@ import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
+import DashboardLayout from "./components/DashboardLayout"; // Importe o DashboardLayout
+import HeadlinePage from "./pages/HeadlinePage";
+import VslPage from "./pages/VslPage";
+import AdPage from "./pages/AdPage";
+import EmailPage from "./pages/EmailPage";
+import WhatsappPage from "./pages/WhatsappPage";
 import { I18nextProvider } from 'react-i18next';
-import i18n from './i18n'; // Importe a configuração do i18n
+import i18n from './i18n';
 
 const queryClient = new QueryClient();
 
@@ -18,14 +24,21 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <I18nextProvider i18n={i18n}> {/* Envolve a aplicação com o provedor de i18n */}
+      <I18nextProvider i18n={i18n}>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
             <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route element={<DashboardLayout />}> {/* Use DashboardLayout para rotas protegidas */}
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/headlines" element={<HeadlinePage />} />
+                <Route path="/vsl" element={<VslPage />} />
+                <Route path="/ad" element={<AdPage />} />
+                <Route path="/email" element={<EmailPage />} />
+                <Route path="/whatsapp" element={<WhatsappPage />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              </Route>
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

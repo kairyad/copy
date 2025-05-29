@@ -25,5 +25,15 @@
   "failed_to_generate_copy": "Falha ao gerar copy.",
   "copy_to_clipboard": "Copiar para Área de Transferência",
   "copied_to_clipboard": "Copiado para a área de transferência!",
-  "select_language": "Selecionar Idioma"
+  "select_language": "Selecionar Idioma",
+  "generating_copy_message": "Gerando copy...",
+  "not_authenticated_error": "Você não está autenticado. Por favor, faça login.",
+  "no_copy_to_export": "Nenhuma copy para exportar.",
+  "export_successful": "Exportação bem-sucedida!",
+  "product_service_placeholder": "Ex: Curso Online de Marketing Digital",
+  "benefits_placeholder": "Ex: Aprenda SEO, mídias sociais, e-mail marketing, aumente vendas",
+  "common_objection_placeholder": "Ex: Muito caro, sem tempo, já tentei outros cursos",
+  "target_audience_placeholder": "Ex: Pequenos empresários, freelancers, profissionais de marketing",
+  "generating_copy": "Gerando...",
+  "dashboard": "Painel"
 }
