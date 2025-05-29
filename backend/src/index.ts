@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { OpenAI } from 'openai';
+import { GoogleGenerativeAI } from '@google/generative-ai'; // Importar Gemini
 import { createClient } from '@supabase/supabase-js';
 
 dotenv.config();
@@ -12,10 +12,9 @@ const port = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// Initialize Google Gemini client
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!); // Usar a chave do Gemini
+const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" }); // Usar o modelo Gemini 1.5 Flash
 
 // Initialize Supabase client for backend (using service role key for RLS bypass)
 const supabase = createClient(
@@ -100,12 +99,9 @@ const generateCopy = async (type: string, params: { product: string; benefits: s
   }
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [{ role: "user", content: prompt }],
-    });
-
-    const generatedText = completion.choices[0].message.content;
+    const result = await model.generateContent(prompt); // Usar Gemini para gerar conteúdo
+    const response = await result.response;
+    const generatedText = response.text(); // Obter o texto da resposta do Gemini
 
     // Store in Supabase
     const { error } = await supabase
@@ -124,7 +120,7 @@ const generateCopy = async (type: string, params: { product: string; benefits: s
 
     return generatedText;
   } catch (error) {
-    console.error("Error generating copy with OpenAI:", error);
+    console.error("Error generating copy with Gemini:", error);
     throw new Error("Failed to generate copy.");
   }
 };
