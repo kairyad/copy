@@ -212,6 +212,12 @@ app.post('/generate/whatsapp', authenticateJWT, async (req, res) => {
   }
 });
 
+// Novo endpoint de teste
+app.get('/test', (req, res) => {
+  console.log("Backend: Requisição recebida para /test");
+  res.status(200).json({ message: "Backend está funcionando!" });
+});
+
 app.listen(port, () => {
   console.log(`Backend server running on http://localhost:${port}`);
 });
