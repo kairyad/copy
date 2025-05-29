@@ -40,15 +40,15 @@ const Index = () => {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary to-secondary dark:from-gray-900 dark:to-black text-white p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-white p-4">
       <div className="text-center space-y-6">
-        <h1 className="text-5xl font-extrabold text-primary-foreground dark:text-white mb-4 animate-fade-in">
+        <h1 className="text-5xl font-extrabold text-gray-900 dark:text-white mb-4 animate-fade-in">
           CopyGenius AI
         </h1>
-        <p className="text-xl font-light text-primary-foreground/80 dark:text-gray-300">
+        <p className="text-xl font-light text-gray-700 dark:text-gray-300">
           {t("checking_session")}
         </p>
-        <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary-foreground/70 dark:text-gray-400" />
+        <Loader2 className="h-8 w-8 animate-spin mx-auto text-gray-600 dark:text-gray-400" />
       </div>
     </div>
   );
