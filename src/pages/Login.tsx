@@ -5,20 +5,40 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { showError } from '@/utils/toast';
 
 const Login = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (session) {
-        navigate('/dashboard');
+        // Check if user profile is complete
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('first_name, last_name, plan')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profileError && profileError.code !== 'PGRST116') { // PGRST116 means "no rows found"
+          console.error("Error fetching profile after login:", profileError);
+          showError(t("failed_to_load_profile"));
+          // Still navigate to onboarding to allow user to complete
+          navigate('/onboarding');
+          return;
+        }
+
+        if (profile && profile.first_name && profile.last_name && profile.plan) {
+          navigate('/dashboard');
+        } else {
+          navigate('/onboarding');
+        }
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, t]);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
