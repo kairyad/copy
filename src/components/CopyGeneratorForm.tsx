@@ -51,10 +51,9 @@ const CopyGeneratorForm: React.FC<CopyGeneratorFormProps> = ({ copyType }) => {
       }
 
       const token = session.access_token;
-      // TODO: Make this backend URL an environment variable
-      const backendUrl = `http://localhost:3001/generate/${copyType}`;
+      const backendUrl = process.env.VITE_BACKEND_URL || 'http://localhost:3001'; // Usar variável de ambiente
 
-      const response = await fetch(backendUrl, {
+      const response = await fetch(`${backendUrl}/generate/${copyType}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
