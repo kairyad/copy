@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { Home, Megaphone, Video, Mail, MessageSquare, Newspaper, User } from 'lucide-react';
+import { Home, Megaphone, Video, Mail, MessageSquare, Newspaper, User } from 'lucide-react'; // Importe o ícone User
 import LanguageSwitcher from './LanguageSwitcher';
 import { Button } from './ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,7 +20,7 @@ const Sidebar: React.FC = () => {
     { name: t("ad"), path: "/ad", icon: Newspaper },
     { name: t("email"), path: "/email", icon: Mail },
     { name: t("whatsapp"), path: "/whatsapp", icon: MessageSquare },
-    { name: t("profile"), path: "/profile", icon: User },
+    { name: t("profile"), path: "/profile", icon: User }, // Novo item para o perfil
   ];
 
   const handleLogout = async () => {
@@ -31,11 +31,7 @@ const Sidebar: React.FC = () => {
   return (
     <div className="flex flex-col h-full bg-sidebar dark:bg-sidebar-background text-sidebar-foreground dark:text-sidebar-foreground border-r border-sidebar-border dark:border-sidebar-border p-4">
       <div className="flex-grow">
-        <div className="mb-6 text-center">
-          <h2 className="text-2xl font-bold text-sidebar-primary dark:text-sidebar-primary-foreground">
-            CopyGenius AI
-          </h2>
-        </div>
+        <h2 className="text-2xl font-bold mb-6 text-sidebar-primary dark:text-sidebar-primary-foreground">CopyGenius AI</h2>
         <nav className="space-y-2">
           {navItems.map((item) => (
             <Link
