@@ -8,13 +8,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
-// Função para lidar com requisições OPTIONS (preflight CORS)
-function handleOptions(request: Request): Response {
-  return new Response(null, {
-    headers: corsHeaders,
-  });
-}
-
 // Interface para os parâmetros de entrada da geração de copy
 interface GenerationParams {
   product: string;
@@ -26,6 +19,14 @@ interface GenerationParams {
 // Interface para o corpo da requisição completa
 interface RequestBody extends GenerationParams {
   copy_type: string;
+}
+
+// Definir as variáveis de ambiente que o Worker espera
+interface Env {
+  SUPABASE_URL: string;
+  SUPABASE_SERVICE_ROLE_KEY: string;
+  SUPABASE_ANON_KEY: string;
+  GEMINI_API_KEY: string;
 }
 
 // Função auxiliar para gerar a copy e salvar no Supabase
@@ -167,19 +168,12 @@ async function generateAndSaveCopy(
   }
 }
 
-// Definir as variáveis de ambiente que o Worker espera
-interface Env {
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
-  SUPABASE_ANON_KEY: string; // Adicionado para validação de token
-  GEMINI_API_KEY: string;
-}
-
+// Ponto de entrada principal para a função Edge do Supabase
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     // Lidar com requisições OPTIONS (preflight CORS)
     if (request.method === 'OPTIONS') {
-      return handleOptions(request);
+      return new Response(null, { headers: corsHeaders });
     }
 
     try {
