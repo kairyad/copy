@@ -36,6 +36,7 @@ async function generateAndSaveCopy(
   userId: string,
   env: Env // O objeto 'env' contém as variáveis de ambiente do Worker
 ): Promise<string> {
+  console.log("Worker: Inside generateAndSaveCopy. Environment variables received:", env); // Log para depuração
   const { product, benefits, objection, target_audience } = params;
 
   // Inicializar Google Gemini client com a chave do ambiente do Worker
@@ -175,6 +176,8 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { headers: corsHeaders });
     }
+
+    console.log("Worker: Request received. Environment variables in fetch:", env); // Log para depuração
 
     try {
       // Autenticação JWT: Verificar o token do Supabase
