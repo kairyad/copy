@@ -177,7 +177,14 @@ export default {
       return new Response(null, { headers: corsHeaders });
     }
 
-    console.log("Worker: Request received. Environment variables in fetch:", env); // Log para depuração
+    // Logs mais detalhados para depuração
+    console.log("Worker: Request received.");
+    console.log("Worker: Full env object:", JSON.stringify(env));
+    console.log("Worker: SUPABASE_URL from env:", env.SUPABASE_URL);
+    console.log("Worker: SUPABASE_ANON_KEY from env:", env.SUPABASE_ANON_KEY);
+    console.log("Worker: SUPABASE_SERVICE_ROLE_KEY from env:", env.SUPABASE_SERVICE_ROLE_KEY);
+    console.log("Worker: GEMINI_API_KEY from env:", env.GEMINI_API_KEY);
+
 
     try {
       // Autenticação JWT: Verificar o token do Supabase
