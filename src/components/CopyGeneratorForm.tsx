@@ -58,6 +58,7 @@ const CopyGeneratorForm: React.FC<CopyGeneratorFormProps> = ({ copyType }) => {
       }
 
       const token = session.access_token;
+      console.log("Frontend: Token being sent (first 10 chars):", token.substring(0, 10) + "..."); // Log token snippet
       const backendUrl = process.env.VITE_BACKEND_URL;
 
       if (!backendUrl) {
