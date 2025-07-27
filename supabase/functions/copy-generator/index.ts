@@ -16,17 +16,22 @@ function handleOptions(request: Request): Response {
 }
 
 // Interface para os parâmetros de entrada da geração de copy
-interface CopyParams {
+interface GenerationParams {
   product: string;
   benefits: string;
   objection: string;
   target_audience: string;
 }
 
+// Interface para o corpo da requisição completa
+interface RequestBody extends GenerationParams {
+  copy_type: string;
+}
+
 // Função auxiliar para gerar a copy e salvar no Supabase
 async function generateAndSaveCopy(
-  type: string,
-  params: CopyParams,
+  type: string, // Este é o copy_type
+  params: GenerationParams, // Estes são os outros parâmetros
   userId: string,
   env: Env // O objeto 'env' contém as variáveis de ambiente do Worker
 ): Promise<string> {
@@ -180,7 +185,8 @@ export default {
       // Autenticação JWT: Verificar o token do Supabase
       const authHeader = request.headers.get('Authorization');
       if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return new Response(JSON.stringify({ error: "Não autorizado: Nenhum token fornecido." }), {
+        console.error("Worker: Authorization header missing or malformed.");
+        return new Response(JSON.stringify({ error: "Não autorizado: Nenhum token fornecido ou formato inválido." }), {
           status: 401,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
@@ -191,7 +197,7 @@ export default {
       const { data: { user }, error: authError } = await supabaseAuth.auth.getUser(token);
 
       if (authError || !user) {
-        console.error("Erro de autenticação JWT no Worker:", authError?.message || "Usuário não encontrado.");
+        console.error("Worker: Erro de autenticação JWT no Worker:", authError?.message || "Usuário não encontrado.");
         return new Response(JSON.stringify({ error: "Proibido: Token inválido ou expirado." }), {
           status: 403,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -200,22 +206,18 @@ export default {
 
       const userId = user.id;
 
-      // Analisar a URL para determinar o tipo de copy
-      const url = new URL(request.url);
-      const pathSegments = url.pathname.split('/').filter(Boolean); // Remove vazios
-      
-      if (pathSegments[0] !== 'generate' || pathSegments.length < 2) {
-        return new Response(JSON.stringify({ error: "Rota inválida." }), {
+      // Ler o corpo da requisição
+      const requestBody: RequestBody = await request.json();
+      const { copy_type, ...generationParams } = requestBody;
+
+      if (!copy_type) {
+        return new Response(JSON.stringify({ error: "Tipo de copy não fornecido no corpo da requisição." }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
 
-      const copyType = pathSegments[1]; // Ex: 'headline', 'vsl'
-
-      const requestBody: CopyParams = await request.json();
-
-      const generatedText = await generateAndSaveCopy(copyType, requestBody, userId, env);
+      const generatedText = await generateAndSaveCopy(copy_type, generationParams, userId, env);
 
       return new Response(JSON.stringify({ generatedText }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

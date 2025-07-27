@@ -13,7 +13,7 @@ const Login = () => {
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session) {
+      if (session && session.access_token) { // Ensure access_token exists
         // Check if user profile is complete
         const { data: profile, error: profileError } = await supabase
           .from('profiles')

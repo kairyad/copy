@@ -17,8 +17,8 @@ const ProtectedRoute = () => {
       setLoading(true);
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
 
-      if (sessionError || !session) {
-        console.error("No active session found:", sessionError);
+      if (sessionError || !session || !session.access_token) { // Ensure access_token exists
+        console.error("No active session or access token found:", sessionError);
         navigate('/login');
         setLoading(false);
         return;
@@ -52,7 +52,7 @@ const ProtectedRoute = () => {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
-      if (!session) {
+      if (!session || !session.access_token) { // Ensure access_token exists
         navigate('/login');
       } else {
         // Re-check profile on auth state change (e.g., after a refresh or re-login)
@@ -82,6 +82,7 @@ const ProtectedRoute = () => {
       <MadeWithDyad />
     </>
   );
+);
 };
 
 export default ProtectedRoute;

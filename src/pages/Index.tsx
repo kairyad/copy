@@ -11,7 +11,7 @@ const Index = () => {
   useEffect(() => {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
+      if (session && session.access_token) { // Ensure access_token exists
         navigate('/dashboard');
       } else {
         navigate('/login');

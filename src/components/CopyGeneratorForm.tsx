@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'; // Adicionado useEffect
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -38,10 +38,9 @@ const CopyGeneratorForm: React.FC<CopyGeneratorFormProps> = ({ copyType }) => {
   });
 
   useEffect(() => {
-    // Log para verificar se a URL do backend está sendo lida corretamente
     console.log("VITE_BACKEND_URL:", process.env.VITE_BACKEND_URL);
     if (!process.env.VITE_BACKEND_URL) {
-      showError(t("backend_url_missing_error")); // Adicione esta tradução se ainda não tiver
+      showError(t("backend_url_missing_error"));
     }
   }, [t]);
 
@@ -51,7 +50,7 @@ const CopyGeneratorForm: React.FC<CopyGeneratorFormProps> = ({ copyType }) => {
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
+      if (!session || !session.access_token) { // Ensure access_token exists
         showError(t("not_authenticated_error"));
         dismissToast(loadingToastId);
         setIsLoading(false);
@@ -59,19 +58,28 @@ const CopyGeneratorForm: React.FC<CopyGeneratorFormProps> = ({ copyType }) => {
       }
 
       const token = session.access_token;
-      const backendUrl = process.env.VITE_BACKEND_URL; // Usar a variável de ambiente diretamente
+      const backendUrl = process.env.VITE_BACKEND_URL;
 
       if (!backendUrl) {
         throw new Error(t("backend_url_missing_error"));
       }
 
-      const response = await fetch(`${backendUrl}/generate/${copyType}`, {
+      console.log("Sending request to:", backendUrl);
+      console.log("Auth Token being sent:", token ? "Token present" : "Token missing", token);
+      console.log("Authorization Header:", `Bearer ${token}`);
+
+      const requestBody = {
+        ...values,
+        copy_type: copyType, // Pass copyType in the request body
+      };
+
+      const response = await fetch(backendUrl, { // Call the base function URL
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
