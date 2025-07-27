@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // Adicionado useEffect
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -37,6 +37,14 @@ const CopyGeneratorForm: React.FC<CopyGeneratorFormProps> = ({ copyType }) => {
     },
   });
 
+  useEffect(() => {
+    // Log para verificar se a URL do backend está sendo lida corretamente
+    console.log("VITE_BACKEND_URL:", process.env.VITE_BACKEND_URL);
+    if (!process.env.VITE_BACKEND_URL) {
+      showError(t("backend_url_missing_error")); // Adicione esta tradução se ainda não tiver
+    }
+  }, [t]);
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     const loadingToastId = showLoading(t("generating_copy_message"));
@@ -51,7 +59,11 @@ const CopyGeneratorForm: React.FC<CopyGeneratorFormProps> = ({ copyType }) => {
       }
 
       const token = session.access_token;
-      const backendUrl = process.env.VITE_BACKEND_URL || 'http://localhost:3001'; // Usar variável de ambiente
+      const backendUrl = process.env.VITE_BACKEND_URL; // Usar a variável de ambiente diretamente
+
+      if (!backendUrl) {
+        throw new Error(t("backend_url_missing_error"));
+      }
 
       const response = await fetch(`${backendUrl}/generate/${copyType}`, {
         method: 'POST',
