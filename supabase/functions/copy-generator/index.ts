@@ -171,6 +171,7 @@ async function generateAndSaveCopy(
 interface Env {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
+  SUPABASE_ANON_KEY: string; // Adicionado para validação de token
   GEMINI_API_KEY: string;
 }
 
@@ -193,7 +194,8 @@ export default {
       }
 
       const token = authHeader.split(' ')[1];
-      const supabaseAuth = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY); // Usar service role para verificar o token
+      // Usar SUPABASE_ANON_KEY para inicializar o cliente para validação de token
+      const supabaseAuth = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY); 
       const { data: { user }, error: authError } = await supabaseAuth.auth.getUser(token);
 
       if (authError || !user) {
