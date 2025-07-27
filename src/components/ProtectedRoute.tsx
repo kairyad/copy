@@ -82,7 +82,6 @@ const ProtectedRoute = () => {
       <MadeWithDyad />
     </>
   );
-);
 };
 
 export default ProtectedRoute;
